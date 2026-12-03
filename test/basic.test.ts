@@ -10,8 +10,9 @@ class CliHelpers {
     const I = this.cliete;
 
     await I.press.down.until.I.spot('❯ add footer');
-    await I.press.enter.and.wait.until.I.spot('footer token:');
-    await I.type(token).and.press.enter.and.wait.until.I.spot(`${token}:`);
+    // Wait on the active prompt ('?'): answered prompts ('✔') and the banner from earlier footers stay on screen.
+    await I.press.enter.and.wait.until.I.spot('? footer token:');
+    await I.type(token).and.press.enter.and.wait.until.I.spot(`? ${token}:`);
     await I.type(text).and.press.enter.and.wait.until.I.spot('? Commit or Edit');
   }
 
@@ -42,7 +43,7 @@ class CliHelpers {
     const I = this.cliete;
 
     await I.press.down.until.I.spot(`❯ ${token}`);
-    await I.press.enter.and.wait.until.I.spot(`${token}:`);
+    await I.press.enter.and.wait.until.I.spot(`? ${token}:`);
     await I.press.backspace.until.I.spot(new RegExp(`\\? ${token}:$`));
     await I.press.enter.and.wait.until.I.spot('? Commit or Edit');
   }
