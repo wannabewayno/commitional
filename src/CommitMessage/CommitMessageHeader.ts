@@ -197,9 +197,10 @@ export default class CommitMessageHeader {
   static fromString(header: string) {
     // Extract namespace in brackets, type, scope in parentheses, and subject
     // Format: [namespace] type(scope): subject
-    const match = header.match(
-      /^(?:\[(?<namespace>[^\]]*)\]\s+)?(?<type>[^:()]+)?(?:\((?<scope>.*?)\))?: ?(?<subject>.*)$/,
-    );
+    // Trailing line endings are not part of the header: `.` and `$` do not match across them
+    const match = header
+      .trimEnd()
+      .match(/^(?:\[(?<namespace>[^\]]*)\]\s+)?(?<type>[^:()]+)?(?:\((?<scope>.*?)\))?: ?(?<subject>.*)$/);
 
     if (!match || !match.groups) return new CommitMessageHeader({ subject: header });
 
