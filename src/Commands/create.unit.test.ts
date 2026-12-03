@@ -10,6 +10,8 @@ describe('Create Cmd namespace population', () => {
   let mockGit: sinon.SinonStubbedInstance<Git>;
 
   beforeEach(() => {
+    // Isolate from the developer's shell: auto-push is only enabled where a test asks for it.
+    sinon.stub(process, 'env').value({ ...process.env, COMMITIONAL_AUTO_PUSH: undefined });
     mockGit = sinon.createStubInstance(Git);
     mockGit.isRepository.resolves(true);
     mockGit.commit.resolves({ success: true, commitHash: 'commit-hash' });
