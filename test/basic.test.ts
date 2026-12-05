@@ -1,7 +1,7 @@
+import { expect } from 'chai';
 import Cliete from 'cliete';
 import CommitlintConfigBuilder from './fixtures/CommitlintConfigBuilder';
 import TestGitRepo from './fixtures/TestGitRepo';
-import { expect } from 'chai';
 
 class CliHelpers {
   constructor(private readonly cliete: Cliete) {}
@@ -10,9 +10,24 @@ class CliHelpers {
     const I = this.cliete;
 
     await I.press.down.until.I.spot('❯ add footer');
-    await I.press.enter.and.wait.until.I.spot('footer token:');
-    await I.type(token).and.press.enter.and.wait.until.I.spot(`${token}:`);
+    // Wait on the active prompt ('?'): answered prompts ('✔') and the banner from earlier footers stay on screen.
+    await I.press.enter.and.wait.until.I.spot('? footer token:');
+    await I.type(token).and.press.enter.and.wait.until.I.spot(`? ${token}:`);
     await I.type(text).and.press.enter.and.wait.until.I.spot('? Commit or Edit');
+  }
+
+  /**
+   * Asserts the whole screen equals `lines`, ignoring the cursor show/hide control codes (ESC [?25l / [?25h).
+   * The select prompt appends a hide-cursor code to its frame and cliete's screen only interprets that code when
+   * it starts a chunk, so it is left glued to the last visible line. It is not visible content.
+   * shortcut: works around cliete's Screen tokeniser (/\x1b(\[[\d;]*\w)/ skips `?` private modes); drop this and
+   * go back to I.see once cliete tokenises ESC [?25l.
+   */
+  async seeScreen(...lines: string[]) {
+    const I = this.cliete;
+    await I.wait.until.I.spot(lines[lines.length - 1] as string);
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping terminal control codes
+    expect((await I.printScreen()).replace(/\x1b\[\?25[lh]/g, '')).to.equal(lines.join('\n'));
   }
 
   async editFoooter(token: string, newText: string) {
@@ -28,7 +43,7 @@ class CliHelpers {
     const I = this.cliete;
 
     await I.press.down.until.I.spot(`❯ ${token}`);
-    await I.press.enter.and.wait.until.I.spot(`${token}:`);
+    await I.press.enter.and.wait.until.I.spot(`? ${token}:`);
     await I.press.backspace.until.I.spot(new RegExp(`\\? ${token}:$`));
     await I.press.enter.and.wait.until.I.spot('? Commit or Edit');
   }
@@ -116,7 +131,8 @@ describe('Interactive Commit Flow', () => {
 
     const cli = new CliHelpers(I);
 
-    await I.see(
+    await cli.seeScreen(
+      '', // The banner starts with a blank line before the rule
       '------------',
       'feat: Edit commits',
       '',

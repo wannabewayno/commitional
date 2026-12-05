@@ -116,6 +116,17 @@ describe('CommitMessageHeader - Namespace Support', () => {
       expect(header.subject).to.equal('add login');
     });
 
+    it('should ignore trailing line endings', () => {
+      for (const ending of ['\n', '\r\n', '\n\n']) {
+        const header = CommitMessageHeader.fromString(`[myapp] feat(auth): add login${ending}`);
+
+        expect(header.namespace).to.equal('myapp');
+        expect(header.type).to.equal('feat');
+        expect(header.scope).to.equal('auth');
+        expect(header.subject).to.equal('add login');
+      }
+    });
+
     it('should parse traditional scope format (backward compatibility)', () => {
       const header = CommitMessageHeader.fromString('feat(auth): add feature');
 
